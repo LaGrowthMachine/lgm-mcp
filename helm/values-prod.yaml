@@ -1,0 +1,4 @@
+# k8sprod, namespace mcp. Deux replicas pour un rolling update sans coupure.
+# Adherences posees par infra/app-provisioning/mcp/prod.
+replicas: 2
+host: mcp.lagrowthmachine.com
