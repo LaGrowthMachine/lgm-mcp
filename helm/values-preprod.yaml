@@ -1,0 +1,3 @@
+# k8sprod, namespace mcp-preprod. Le MCP cible l'API et le front de la preprod, via le
+# Secret mcp-service du namespace. Adherences posees par infra/app-provisioning/mcp/preprod.
+host: mcp-preprod.lagrowthmachine.xyz
