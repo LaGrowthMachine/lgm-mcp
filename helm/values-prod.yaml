@@ -1,0 +1,14 @@
+# k8sprod, namespace mcp. Deux replicas pour un rolling update sans coupure.
+# Adherences posees par infra/app-provisioning/mcp/prod.
+replicas: 2
+host: mcp.lagrowthmachine.com
+
+# Trafic reel (quelques req/s, sessions MCP en streaming) : a 256Mi les deux pods partaient en
+# OOMKilled en meme temps, et a 400m le CPU etait throttle sur un quart des periodes.
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi

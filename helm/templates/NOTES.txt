@@ -1,0 +1,9 @@
+Release {{ .Release.Name }} dans le namespace {{ .Release.Namespace }} : https://{{ .Values.host }}
+
+Deployment {{ .Release.Name }} ({{ .Values.replicas }} replica(s)), Service {{ .Release.Name }}:{{ .Values.service.port }} -> 3001.
+Secrets attendus dans le namespace{{ range .Values.secretNames }} "{{ . }}"{{ end }} ;
+le pod ne demarre pas tant qu'un d'eux manque.
+
+L'Ingress et le DNS ne sont pas poses par ce chart. Controle sans exposition :
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ .Release.Name }} 3001:{{ .Values.service.port }}
+  curl http://localhost:3001/health

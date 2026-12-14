@@ -1,0 +1,410 @@
+{
+  "manifest_version": "0.3",
+  "name": "LGM",
+  "display_name": "La Growth Machine",
+  "version": "5.0.0",
+  "description": "Run professional social network and email outreach from Claude: build audiences, write campaigns, handle replies and measure pipeline with La Growth Machine.",
+  "long_description": "La Growth Machine (LGM) is a multichannel sales outreach platform for B2B teams. This extension gives Claude live access to your LGM workspace: build audiences from professional social network and Sales Navigator searches, write and edit campaign sequences, handle professional social network and email replies from the inbox, and measure which campaigns turn into replies, meetings and pipeline. Read tools run without confirmation; sending a message, editing a campaign or enriching a lead asks first. A campaign with Auto-enrichment on (set in the LGM app, or turned on in a copy made by duplicate_campaign or import_campaign_by_code when the copied campaign enriches its leads) spends up to 5 credits per lead it enriches, 20 per phone number found, including leads added after launch: Claude says so before launching or resuming.\n\nUsage analytics: each tool call sends a single first-party analytics event (the event name and the tool name only, no conversation content, no lead or message data) to La Growth Machine's own API at https://apiv2.lagrowthmachine.com/flow/tracking/mcp, authenticated with the same API key you provide. This is opt-out: enable the \"Disable usage analytics\" toggle (or set LGM_DISABLE_TELEMETRY=true) to stop all analytics requests. See the README and privacy policy for details.",
+  "author": {
+    "name": "La Growth Machine",
+    "url": "https://lagrowthmachine.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LaGrowthMachine/lgm-mcp"
+  },
+  "homepage": "https://lagrowthmachine.com",
+  "support": "https://help.lagrowthmachine.com",
+  "icon": "icon.png",
+  "license": "Apache-2.0",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/stdio.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/dist/stdio.js"
+      ],
+      "env": {
+        "LGM_MCP_TRANSPORT": "stdio",
+        "LGM_API_KEY": "${user_config.api_key}",
+        "LGM_API_URL": "${user_config.api_url}",
+        "LGM_DISABLE_TELEMETRY": "${user_config.disable_telemetry}"
+      }
+    }
+  },
+  "user_config": {
+    "api_key": {
+      "type": "string",
+      "title": "LGM API Key",
+      "description": "Your La Growth Machine API key",
+      "required": true,
+      "sensitive": true
+    },
+    "api_url": {
+      "type": "string",
+      "title": "API URL",
+      "description": "LGM API URL (default: https://apiv2.lagrowthmachine.com)",
+      "required": false
+    },
+    "disable_telemetry": {
+      "type": "boolean",
+      "title": "Disable usage analytics",
+      "description": "When enabled, the server sends no analytics events. By default each tool call sends one first-party event (event name + tool name only, no conversation content) to La Growth Machine's API.",
+      "required": false,
+      "default": false
+    }
+  },
+  "tools": [
+    {
+      "name": "list_campaigns",
+      "description": "List all campaigns with filters (status, search) and pagination."
+    },
+    {
+      "name": "list_public_campaigns",
+      "description": "List ready-made campaigns to copy: 'catalog' strategy templates (sequence architectures) and 'creators' use-case templates (example messaging). type=recommended returns a curated shortlist; an id passed to duplicate_campaign creates the user's copy."
+    },
+    {
+      "name": "get_campaign_stats",
+      "description": "Get detailed statistics for a campaign (acceptance rate, reply rate, conversions)."
+    },
+    {
+      "name": "get_campaign",
+      "description": "Settings and state of one campaign: status, objective, audience, channels, sender identity, CRM sync, enrichment settings and dates."
+    },
+    {
+      "name": "get_campaign_leads_stats",
+      "description": "Each lead's progress in a campaign, 25 per page: status (sequence running, paused or ended), connection and reply, and the actions done on each channel (sent, opened, replied…)."
+    },
+    {
+      "name": "get_audience_leads",
+      "description": "List leads in an audience: name, company, job title, status and email status. Contact details, segmentation fields and custom attributes on request."
+    },
+    {
+      "name": "search_lead",
+      "description": "Find one lead by id, CRM id, professional social network URL, email, or name and company, with its campaigns and latest activity."
+    },
+    {
+      "name": "get_lead_logs",
+      "description": "Get activity logs for a lead, on all channels."
+    },
+    {
+      "name": "get_lead_conversations",
+      "description": "Get all conversations with a lead, on all channels."
+    },
+    {
+      "name": "get_conversation_messages",
+      "description": "Get the 25 latest messages of a conversation, with content, direction and timestamps."
+    },
+    {
+      "name": "get_campaign_messages",
+      "description": "Get the message templates of a campaign, messages and call scripts, in sequence order, with their step, HTML content and same-thread follow-ups."
+    },
+    {
+      "name": "duplicate_campaign",
+      "description": "Duplicate a campaign with its sequence and step templates into a new draft campaign; the copy keeps the source's Auto-enrichment, and a source on the former Enrich Leads gets Auto-enrichment (data + verified email). Read list_workspaces first: when it shows crmFromMarketplace (set by a HubSpot marketplace install) on the workspace acted in (workspaceId, else isCurrent), this disconnects that workspace's CRM once; the user reconnects it in the LGM app and it does not happen again. When the workspace acted in is not in list_workspaces, this disconnects its CRM once if the flag was set by a HubSpot marketplace install."
+    },
+    {
+      "name": "edit_campaign_message",
+      "description": "Replace the content (and email subject) of a campaign step's existing message, invitation note or call script; a written content needs overwrite."
+    },
+    {
+      "name": "get_campaign_steps",
+      "description": "List a campaign's message steps with stepId, channel, order, whether a message is already attached, same-thread follow-ups, and the steps before and after each one with their conditions."
+    },
+    {
+      "name": "write_lead_message",
+      "description": "Write or rewrite one lead's own version of a campaign step's message, sent instead of the shared message."
+    },
+    {
+      "name": "write_lead_messages",
+      "description": "Write or rewrite up to 100 lead versions of a campaign's step messages in one call, with the outcome of each version."
+    },
+    {
+      "name": "get_lead_message",
+      "description": "Read one lead's version on a campaign step: its text and whether it is to send, sent or unused."
+    },
+    {
+      "name": "list_lead_messages",
+      "description": "List the leads that have their own version on a campaign step, with each version's status."
+    },
+    {
+      "name": "delete_lead_message",
+      "description": "Delete one lead's version on a campaign step, so the lead gets the shared message again."
+    },
+    {
+      "name": "add_campaign_step_message",
+      "description": "Write the content of a campaign step: a message, the note of a connection request or the script of a call (stepId from get_campaign_steps or get_campaign_sequence); a written content needs overwrite."
+    },
+    {
+      "name": "get_sequence_graph_guide",
+      "description": "The guide to read before building or editing a sequence graph: format, creatable bricks with their settings and exits, read-only bricks, rules and error codes, recommended flows."
+    },
+    {
+      "name": "get_campaign_sequence",
+      "description": "Read the workflow of one of your campaigns as the editor graph: every step with its settings, every link with its delay and condition, the ids to keep and the read-only bricks."
+    },
+    {
+      "name": "get_public_campaign_sequence",
+      "description": "Read the workflow of a public or shared campaign model as the editor graph, to reuse or rework it in a new campaign with create_campaign_with_sequence."
+    },
+    {
+      "name": "get_shared_campaign_sequence",
+      "description": "Read the workflow of a campaign shared with an access code as the editor graph, to explain it or reuse it in a new campaign."
+    },
+    {
+      "name": "validate_campaign_sequence",
+      "description": "Check a sequence graph against LGM's rules without writing anything: valid, or the list of broken rules with the steps concerned."
+    },
+    {
+      "name": "preview_campaign_sequence",
+      "description": "Show the sequence as an interactive graph in the conversation, once per save, right before it: steps, links, delays and the drafted contents."
+    },
+    {
+      "name": "create_campaign_with_sequence",
+      "description": "Create a draft campaign with its sequence graph in one call (name, optional identity, language and audience); messages are attached afterwards, nothing is sent."
+    },
+    {
+      "name": "replace_campaign_sequence",
+      "description": "Replace the whole sequence graph of a draft campaign; removed steps lose their messages, and a kept step that is no longer an email, a professional social network message or an invitation loses its per-lead messages; refused if the sequence was saved since it was read."
+    },
+    {
+      "name": "rename_campaign",
+      "description": "Rename a campaign (name must be unique across your campaigns, whatever the case)."
+    },
+    {
+      "name": "set_campaign_language",
+      "description": "Set the language of a campaign's gender variables, e.g. after duplicating it for leads who speak another language."
+    },
+    {
+      "name": "set_campaign_audience",
+      "description": "Assign or change the audience of a not-yet-started campaign (audienceId from list_audiences)."
+    },
+    {
+      "name": "set_campaign_identity",
+      "description": "Change the identity (with its accounts connected on each channel) of a not-yet-launched campaign; it then sends from every connected email address of that identity (identityId from list_identities)."
+    },
+    {
+      "name": "set_campaign_sender_email_addresses",
+      "description": "Choose which connected email addresses of its identity a not-yet-launched campaign sends from (ids from list_identity_email_addresses)."
+    },
+    {
+      "name": "set_campaign_setting",
+      "description": "Enable or disable one boolean campaign setting: outOfOffice, skipAlreadyContacted or ignoreEmojiOnlyReplies (the last two require a READY or PAUSED campaign)."
+    },
+    {
+      "name": "set_campaign_crm_sync",
+      "description": "Enable or disable CRM sync (HubSpot and/or Pipedrive) on a campaign that is not running; requires CRM sync to be available on the account."
+    },
+    {
+      "name": "pause_campaign",
+      "description": "Pause a RUNNING campaign (its leads' pending actions are put on hold until resumed); edits made while paused are not retroactive."
+    },
+    {
+      "name": "resume_campaign",
+      "description": "Resume a PAUSED campaign (leads pick up their sequence where they stopped, including leads added to its audience while it was paused; leads added later are contacted too, with no new confirmation); subject to plan limits; can spend credits when the campaign has Auto-enrichment on. Read list_workspaces first: when it shows crmFromMarketplace (set by a HubSpot marketplace install) on the workspace acted in (workspaceId, else isCurrent), this disconnects that workspace's CRM once; the user reconnects it in the LGM app and it does not happen again. When the workspace acted in is not in list_workspaces, this disconnects its CRM once if the flag was set by a HubSpot marketplace install."
+    },
+    {
+      "name": "launch_campaign",
+      "description": "Launch a READY campaign that has never been launched: starts real outreach to its audience, and to leads added to that audience later, with no new confirmation; spends credits on the leads to enrich when the campaign has Auto-enrichment on (up to 5 per lead, 20 per phone number found); refused with the reasons when an audience, a step's content, a sender email address or a professional social network connection is missing, or a plan limit is reached. Read list_workspaces first: when it shows crmFromMarketplace (set by a HubSpot marketplace install) on the workspace acted in (workspaceId, else isCurrent), this disconnects that workspace's CRM once; the user reconnects it in the LGM app and it does not happen again. When the workspace acted in is not in list_workspaces, this disconnects its CRM once if the flag was set by a HubSpot marketplace install."
+    },
+    {
+      "name": "share_campaign_by_code",
+      "description": "Generate (or return) the share code of a campaign: anyone holding it, in any LGM workspace, can preview and import a copy; sequence, messages and Auto-enrichment setting only, no leads or stats."
+    },
+    {
+      "name": "stop_sharing_campaign_by_code",
+      "description": "Revoke a campaign's share code: no new preview or import with it, copies already imported are untouched."
+    },
+    {
+      "name": "get_campaign_by_code",
+      "description": "Preview a campaign shared by code (name, sequence inventory, message contents) without importing it."
+    },
+    {
+      "name": "import_campaign_by_code",
+      "description": "Import a campaign shared by code into the workspace as a READY draft copy, sequence and messages included; the copy keeps the source's Auto-enrichment, and a source on the former Enrich Leads gets Auto-enrichment (data + verified email). Read list_workspaces first: when it shows crmFromMarketplace (set by a HubSpot marketplace install) on the workspace acted in (workspaceId, else isCurrent), this disconnects that workspace's CRM once; the user reconnects it in the LGM app and it does not happen again. When the workspace acted in is not in list_workspaces, this disconnects its CRM once if the flag was set by a HubSpot marketplace install."
+    },
+    {
+      "name": "get_audience",
+      "description": "Get detailed audience info (name, description, size, type, import status)."
+    },
+    {
+      "name": "save_identity_preference",
+      "description": "Save a key-value preference on an identity, stored in LGM."
+    },
+    {
+      "name": "create_audience_from_url",
+      "description": "Create or populate an audience from a professional social network search, Sales Navigator search, professional social network post URL, or professional social network event URL (imports attendees — identity must be registered to the event); the leads enter the running campaigns that use the audience, and spend credits when such a campaign has Auto-enrichment on or the audience is set to enrich its leads."
+    },
+    {
+      "name": "remove_lead_from_audience",
+      "description": "Remove a lead from one audience or from all of them; the lead is stopped in the campaigns that use that audience."
+    },
+    {
+      "name": "blacklist_companies",
+      "description": "Add up to 100 website or email domains in one call to the workspace's company blacklist: their leads are skipped in every campaign, on every channel. Returns the outcome of each domain."
+    },
+    {
+      "name": "list_audiences",
+      "description": "List every audience of the workspace with id, name and size; an audience being deleted carries deletionPending=true until its deletion ends. Use to resolve an audienceId by name — including right after create_audience_from_url."
+    },
+    {
+      "name": "create_audience",
+      "description": "Create an empty audience with a name unique in the workspace (1-100 characters); fill it with create_lead or create_audience_from_url."
+    },
+    {
+      "name": "rename_audience",
+      "description": "Rename an audience; the new name, unique in the workspace, shows everywhere, campaigns included."
+    },
+    {
+      "name": "delete_audience",
+      "description": "Delete up to 25 audiences, their leads kept unless deleteLeads=true; an audience that a running, paused or ready-to-launch campaign uses is refused, without stopping the others. Lockstep: preview (confirm=false) → user approval → confirm=true + acknowledgement from the preview."
+    },
+    {
+      "name": "get_credits",
+      "description": "Return the credit balance for the authenticated account (total + perishable). Check before spending or on user demand (\"combien de crédits ?\")."
+    },
+    {
+      "name": "enrich_lead",
+      "description": "Enrich a lead's pro email, phone number (PHONE_ENRICH, needs leadId) and/or professional social network profile fields. Spends credits. Two-step lockstep: preview (confirm=false) → surface cost → confirm=true + acknowledgedCostCredits=exact-preview-value."
+    },
+    {
+      "name": "get_enrich_result",
+      "description": "Poll the result of an enrichment request created via enrich_lead — returns status and, once completed, the enriched data (proEmail, phone, etc.)."
+    },
+    {
+      "name": "list_identities",
+      "description": "List all connected identities (professional social network / email) for the authenticated user."
+    },
+    {
+      "name": "list_identity_email_addresses",
+      "description": "List the email addresses of an identity and which ones are connected, to choose the sender addresses of a campaign."
+    },
+    {
+      "name": "create_lead",
+      "description": "Create a lead — or update it in place (upsert). Attach it to an audience, set profile fields, write the lead's note, and use the 20 custom-attribute slots for personalization notes. Updating a lead synced with a CRM queues an update to that CRM; a lead that enters a running campaign with Auto-enrichment on spends credits."
+    },
+    {
+      "name": "get_conversations_to_reply",
+      "description": "List inbox conversations waiting for the user's reply (lead spoke last, thread open)."
+    },
+    {
+      "name": "get_unread_conversations",
+      "description": "List unread inbox conversations, newest first."
+    },
+    {
+      "name": "get_favourite_conversations",
+      "description": "List favourited / starred conversations, optionally only those where the lead replied."
+    },
+    {
+      "name": "search_conversations",
+      "description": "Search and filter the whole conversation inbox by text, identity, campaign, audience, channel, status, dates and flags."
+    },
+    {
+      "name": "snooze_conversation",
+      "description": "Snooze a conversation until a later time, hiding it from the active inbox."
+    },
+    {
+      "name": "unsnooze_conversation",
+      "description": "Un-snooze a conversation, bringing it back into the active inbox."
+    },
+    {
+      "name": "archive_conversation",
+      "description": "Archive a conversation, removing it from the active inbox."
+    },
+    {
+      "name": "unarchive_conversation",
+      "description": "Restore an archived conversation back to the active inbox."
+    },
+    {
+      "name": "list_members",
+      "description": "List the members (users) of the account — needed to pick a memberId for sending professional social network messages."
+    },
+    {
+      "name": "list_workspaces",
+      "description": "List the workspaces the authenticated user can act in — returns multiWorkspace and each workspace's id, name, and which is current; pass workspaceId, here or to other tools, only when multiWorkspace is true. Also returns capabilities: what the plan of the workspace acted in (workspaceId, else the default one) allows on campaigns (customCampaign, call); plans differ between workspaces. Each workspace's crmFromMarketplace (set by a HubSpot marketplace install) is true when LGM will disconnect the workspace's CRM at its next campaign copy, launch or resume, or campaign created in the LGM app; false otherwise, and once that has happened."
+    },
+    {
+      "name": "send_message",
+      "description": "Send a message to a lead from a connected identity, on the channel chosen (an email starts a new thread or replies in one). Refused for an unsubscribed lead or a lead whose company is in the company blacklist: nothing is sent."
+    },
+    {
+      "name": "enrich_post",
+      "description": "Fetch a public professional social network post's text, author, and engagement metrics from its URL. Spends 1 credit per call, after an explicit cost confirmation."
+    },
+    {
+      "name": "ask_your_outbound",
+      "description": "Run a read-only BigQuery SELECT over the workspace's activity logs (campaign actions, replies, opens, clicks, bounces). Call get_bigquery_logs_guide once first for the schema and verified metric definitions."
+    },
+    {
+      "name": "get_bigquery_logs_guide",
+      "description": "Return the full BigQuery logs guide: schema, verified metric definitions, and example queries. Read it before writing analytics with ask_your_outbound."
+    },
+    {
+      "name": "set_lead_status",
+      "description": "Set a lead's qualification tag in one campaign (Interested, Not interested, Wrong target, Call booked). Ends the lead's sequence in that campaign for good if it is still running; to only suspend it, use pause_lead."
+    },
+    {
+      "name": "pause_lead",
+      "description": "Pause a lead's sequence in some of its campaigns or all of them, without ending it: nothing is sent until it is resumed, its personalized messages and tag are kept."
+    },
+    {
+      "name": "resume_lead",
+      "description": "Resume a paused lead's sequence where it stopped, in some of its campaigns or all of them; a pause set by LGM (out of office, open CRM deal) or with no known reason is resumed only once you confirm; can spend credits in a campaign that has Auto-enrichment on."
+    },
+    {
+      "name": "unsubscribe_leads",
+      "description": "Unsubscribe up to 100 leads from the whole workspace, by email, professional social network profile URL, lead id, or first name, last name and company (GDPR opt-out): no campaign contacts them again, on any channel. At the lead's request by default, which your team cannot undo, even for a lead your team had unsubscribed: that decision becomes the lead's request. An email or professional social network profile that matches no lead creates one, already unsubscribed and outside any audience; a name with its company only finds an existing lead, and when it matches several, nothing is unsubscribed until you pick one. Each new unsubscription triggers the workspace's \"lead unsubscribed\" Zapier zaps set to All campaigns and, for a lead linked to HubSpot or Pipedrive, its CRM action. Returns the outcome of each line."
+    },
+    {
+      "name": "list_manual_tasks",
+      "description": "List the manual tasks waiting for you, oldest first: calls to make and custom messages to write, each with its lead (name, company, job title; phone on request), campaign and message channel."
+    },
+    {
+      "name": "complete_call_task",
+      "description": "Complete a call task: decisive with the lead's answer (Interested, Call booked, Not interested, Wrong target) stops the lead's sequence; unreachable lets it continue."
+    },
+    {
+      "name": "complete_message_task",
+      "description": "Complete a custom-message task with your personalised message, on the task's channel; the campaign then sends it to the lead. Refused for an unsubscribed lead or a lead whose company is in the company blacklist: nothing is sent and the task stays open."
+    }
+  ],
+  "keywords": [
+    "la growth machine",
+    "lagrowthmachine",
+    "lgm",
+    "sales outreach",
+    "sales engagement",
+    "professional social network",
+    "cold email",
+    "email outreach",
+    "multichannel",
+    "sequences",
+    "campaigns",
+    "leads",
+    "audience",
+    "sales navigator",
+    "outbound",
+    "b2b sales",
+    "sdr",
+    "revops",
+    "pipeline",
+    "inbox",
+    "hubspot",
+    "pipedrive",
+    "crm"
+  ],
+  "compatibility": {
+    "claude_desktop": ">=0.12.20",
+    "platforms": [
+      "darwin",
+      "win32"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  },
+  "privacy_policies": [
+    "https://lagrowthmachine.com/privacy-policy/"
+  ]
+}

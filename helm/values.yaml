@@ -1,0 +1,49 @@
+# Base commune a tous les environnements : elle ne decrit que le serveur. Les adresses
+# (host, API, consentement) viennent du fichier de values de l'environnement et des Secrets
+# du namespace. Sans fichier d'environnement, le rendu echoue sur `host` absent.
+
+image:
+  repository: 256937658876.dkr.ecr.eu-west-3.amazonaws.com
+  # Image construite a chaque push par .github/workflows/build-and-push-ecr.yml.
+  # La CI passe un tag immuable (pr-<n>, SHA court) ; latest ne sert qu'a la main.
+  name: lgm-customer-mcp
+  tag: latest
+  pullPolicy: Always
+
+# Sans etat ni session : plusieurs replicas derriere le Service suffisent, du moment qu'ils
+# partagent le meme LGM_TOKEN_SECRET.
+replicas: 1
+
+# Placement sur un pool dedie (label et taint dedicated=<pool>). Vide = pool par defaut.
+nodePool:
+
+# Changer cette valeur force le redemarrage des pods (annotation).
+redeploy:
+
+# Hote public du serveur, obligatoire. Donne MCP_BASE_URL (issuer OAuth et audience des tokens).
+host:
+
+# Hotes de callback OAuth admis, en plus des redirections loopback (liste separee par des virgules).
+allowedRedirectHosts: claude.ai,chatgpt.com,openai.com
+
+# Secrets Kubernetes recus par envFrom, poses par l'environnement (ExternalSecrets), jamais crees ici :
+#   mcp-secrets : LGM_TOKEN_SECRET, LGM_TOKEN_SECRET_PREVIOUS, OPENAI_APPS_CHALLENGE_TOKEN
+#   mcp-service : MCP_SERVICE_SECRET, LGM_API_URL, MCP_CONSENT_URL (contrat partage avec l'API)
+#   otlp        : LOG_OTLP_ENDPOINT, LOG_OTLP_API_KEY (collecteur de logs de la plateforme)
+# L'API et le consentement de l'environnement viennent de mcp-service, pas des values.
+secretNames:
+  - mcp-secrets
+  - mcp-service
+  - otlp
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 64Mi
+  limits:
+    cpu: 400m
+    memory: 256Mi

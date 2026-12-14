@@ -1,0 +1,5 @@
+# Cluster de dev (k8s.lagrowthmachine.xyz), namespace mcp. Le MCP cible l'API et le front de
+# la feature env stable : les deux adresses sont dans le Secret mcp-service du namespace.
+# Namespace, store de secrets, Ingress, DNS et certificat sont poses par le terraform
+# infra/app-provisioning/mcp/dev.
+host: mcp.k8s.lagrowthmachine.xyz
